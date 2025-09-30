@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seleccionar Carrera/Cursos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+        <div class="select-card">
+            <h2>Selecciona y Administra tus Carreras</h2>
+            <form id="selectCarreraForm">
+                <div class="select-list" id="selectCarreraList"></div>
+                <button type="submit" class="select-btn">Agregar Carreras Seleccionadas</button>
+                <button type="button" class="select-btn delete-btn" id="deleteSelectedBtn">Eliminar Carreras Seleccionadas</button>
+            </form>
+            <div id="selectCarreraMessage" style="color: green; min-height: 1.5em;"></div>
+            <div class="selected-list" id="userCarrerasBox"></div>
+            <button type="button" class="select-btn back-btn" onclick="window.location.href='menu.html'">Volver al Menú</button>
+        </div>
+        <style>
+            .select-card {
+                background: #fff;
+                padding: 2.5rem 2rem;
+                border-radius: 14px;
+                box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 2rem;
+                min-width: 340px;
+                margin: 2rem auto;
+            }
+            .select-list {
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+                width: 100%;
+            }
+            .select-item {
+                display: flex;
+                align-items: center;
+                gap: 1em;
+                font-size: 1.1em;
+            }
+            .select-btn {
+                background: #2563eb;
+                color: #fff;
+                padding: 0.8em 2em;
+                font-size: 1.1em;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                margin-top: 1em;
+                box-shadow: 0 2px 8px #0001;
+                transition: background 0.2s, transform 0.2s;
+            }
+            .select-btn:hover {
+                background: #1d4ed8;
+                transform: translateY(-2px) scale(1.03);
+            }
+            .delete-btn {
+                background: #ef4444;
+                margin-left: 1em;
+            }
+            .delete-btn:hover {
+                background: #b91c1c;
+            }
+            .back-btn {
+                background: #64748b;
+                margin-top: 2em;
+            }
+            .back-btn:hover {
+                background: #334155;
+            }
+            .selected-list {
+                margin-top: 1.5em;
+                color: #2563eb;
+            }
+        </style>
+        <script>
+            const CARRERAS = [
+            'Ingeniería en Sistemas',
+            'Backend Development',
+            'Data Science',
+            'Big Data',
+            'Programación',
+            'Administración de Empresas',
+            'Diseño Gráfico',
+            'Ingeniería Civil',
+            'Marketing Digital',
+            'UX/UI Design'
+            ];
+            // Render carreras as checkboxes
+            const selectCarreraList = document.getElementById('selectCarreraList');
+            CARRERAS.forEach(carrera => {
+                const item = document.createElement('div');
+                item.className = 'select-item';
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = carrera;
+                checkbox.id = 'select-carrera-' + carrera;
+                const label = document.createElement('label');
+                label.htmlFor = checkbox.id;
+                label.textContent = carrera;
+                item.appendChild(checkbox);
+                item.appendChild(label);
+                selectCarreraList.appendChild(item);
+            });
+            // Add carreras to user
+            document.getElementById('selectCarreraForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const user = localStorage.getItem('loggedInUser');
+                if (!user) {
+                    document.getElementById('selectCarreraMessage').style.color = 'red';
+                    document.getElementById('selectCarreraMessage').textContent = 'Debes iniciar sesión para agregar carreras.';
+                    return;
+                }
+                const selected = Array.from(document.querySelectorAll('.select-list input:checked')).map(cb => cb.value);
+                if (selected.length === 0) {
+                    document.getElementById('selectCarreraMessage').style.color = 'red';
+                    document.getElementById('selectCarreraMessage').textContent = 'Selecciona al menos una carrera para agregar.';
+                    return;
+                }
+                const userKey = 'user_' + user;
+                const userData = JSON.parse(localStorage.getItem(userKey));
+                userData.carreras = Array.from(new Set([...(userData.carreras || []), ...selected]));
+                localStorage.setItem(userKey, JSON.stringify(userData));
+                document.getElementById('selectCarreraMessage').style.color = 'green';
+                document.getElementById('selectCarreraMessage').textContent = 'Carreras agregadas exitosamente.';
+                renderUserCarreras();
+            });
+            // Delete carreras from user
+            document.getElementById('deleteSelectedBtn').addEventListener('click', function() {
+                const user = localStorage.getItem('loggedInUser');
+                if (!user) {
+                    document.getElementById('selectCarreraMessage').style.color = 'red';
+                    document.getElementById('selectCarreraMessage').textContent = 'Debes iniciar sesión para eliminar carreras.';
+                    return;
+                }
+                const selected = Array.from(document.querySelectorAll('.select-list input:checked')).map(cb => cb.value);
+                if (selected.length === 0) {
+                    document.getElementById('selectCarreraMessage').style.color = 'red';
+                    document.getElementById('selectCarreraMessage').textContent = 'Selecciona al menos una carrera para eliminar.';
+                    return;
+                }
+                const userKey = 'user_' + user;
+                const userData = JSON.parse(localStorage.getItem(userKey));
+                userData.carreras = (userData.carreras || []).filter(c => !selected.includes(c));
+                localStorage.setItem(userKey, JSON.stringify(userData));
+                document.getElementById('selectCarreraMessage').style.color = 'green';
+                document.getElementById('selectCarreraMessage').textContent = 'Carreras eliminadas exitosamente.';
+                renderUserCarreras();
+            });
+            // Render user's carreras
+            function renderUserCarreras() {
+                const user = localStorage.getItem('loggedInUser');
+                const box = document.getElementById('userCarrerasBox');
+                box.innerHTML = '';
+                if (!user) {
+                    box.style.color = 'red';
+                    box.textContent = 'Debes iniciar sesión para ver tus carreras.';
+                    return;
+                }
+                const userKey = 'user_' + user;
+                const userData = JSON.parse(localStorage.getItem(userKey));
+                if (!userData.carreras || userData.carreras.length === 0) {
+                    box.style.color = 'red';
+                    box.textContent = 'No tienes carreras seleccionadas.';
+                    return;
+                }
+                box.style.color = '#2563eb';
+                box.innerHTML = '<b>Tus Carreras Seleccionadas:</b><ul style="margin-top:0.5em;">' + userData.carreras.map(c => `<li>${c}</li>`).join('') + '</ul>';
+            }
+            // Initial render
+            renderUserCarreras();
+        </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create User</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+        <div class="create-box" id="createBox">
+            <form id="staticRegisterForm" style="display: flex; flex-direction: column; gap: 1.2rem; min-width: 320px; background: #fff; padding: 2.5rem 2rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.10); align-items: center;">
+                <h2 style="margin-bottom: 0.5em;">Registrarse</h2>
+                <label for="static-nombre" style="align-self: flex-start;">Nombre</label>
+                <input type="text" id="static-nombre" placeholder="Nombre" style="padding: 0.7em 1em; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1em; width: 100%;" />
+                <label for="static-apellido" style="align-self: flex-start;">Apellido</label>
+                <input type="text" id="static-apellido" placeholder="Apellido" style="padding: 0.7em 1em; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1em; width: 100%;" />
+                <label for="static-fecha" style="align-self: flex-start;">Fecha de Nacimiento</label>
+                <input type="date" id="static-fecha" placeholder="Fecha de Nacimiento" style="padding: 0.7em 1em; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1em; width: 100%;" />
+                <label for="static-username" style="align-self: flex-start;">Usuario</label>
+                <input type="text" id="static-username" placeholder="Usuario" style="padding: 0.7em 1em; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1em; width: 100%;" />
+                <label for="static-password" style="align-self: flex-start;">Contraseña</label>
+                <input type="password" id="static-password" placeholder="Contraseña" style="padding: 0.7em 1em; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1em; width: 100%;" />
+                <button type="submit" style="background: #10b981; color: #fff; padding: 0.8em 2em; font-size: 1.1em; border: none; border-radius: 6px; cursor: pointer; margin-top: 0.5em; box-shadow: 0 2px 8px #0001;">Crear Cuenta</button>
+                <div id="static-create-message" style="color: red; min-height: 1.5em;"></div>
+            </form>
+        </div>
+        <script src="app.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var staticForm = document.getElementById('staticRegisterForm');
+                if (staticForm) {
+                    staticForm.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        var nombre = document.getElementById('static-nombre').value.trim();
+                        var apellido = document.getElementById('static-apellido').value.trim();
+                        var fecha = document.getElementById('static-fecha').value;
+                        var username = document.getElementById('static-username').value.trim();
+                        var password = document.getElementById('static-password').value;
+                        var msg = document.getElementById('static-create-message');
+                        if (!nombre || !apellido || !fecha || !username || !password) {
+                            msg.innerText = 'Por favor, completa todos los campos.';
+                            return;
+                        }
+                        if (localStorage.getItem('user_' + username)) {
+                            msg.innerText = 'El usuario ya existe.';
+                            return;
+                        }
+                        localStorage.setItem('user_' + username, JSON.stringify({
+                            nombre: nombre,
+                            apellido: apellido,
+                            fechaNacimiento: fecha,
+                            password: password,
+                            carreras: []
+                        }));
+                        window.location.href = 'login.html';
+                    });
+                }
+            });
+        </script>
+</body>
+</html>

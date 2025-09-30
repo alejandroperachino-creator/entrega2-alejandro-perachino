@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+        <div class="login-box" id="loginBox">
+            <form id="staticLoginForm" style="display: flex; flex-direction: column; gap: 1.2rem; min-width: 320px; background: #fff; padding: 2.5rem 2rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.10); align-items: center;">
+                <h2 style="margin-bottom: 0.5em;">Iniciar Sesión</h2>
+                <label for="static-username" style="align-self: flex-start;">Usuario</label>
+                <input type="text" id="static-username" placeholder="Ingresa tu usuario" style="padding: 0.7em 1em; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1em; width: 100%;" />
+                <label for="static-password" style="align-self: flex-start;">Contraseña</label>
+                <input type="password" id="static-password" placeholder="Ingresa tu contraseña" style="padding: 0.7em 1em; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1em; width: 100%;" />
+                <button type="submit" style="background: #2563eb; color: #fff; padding: 0.8em 2em; font-size: 1.1em; border: none; border-radius: 6px; cursor: pointer; margin-top: 0.5em; box-shadow: 0 2px 8px #0001;">Continuar</button>
+                <div id="static-login-message" style="color: red; min-height: 1.5em;"></div>
+            </form>
+        </div>
+        <script src="app.js"></script>
+        <script>
+            // Fallback: If JS runs, handle static form with same logic as app.js
+            document.addEventListener('DOMContentLoaded', function() {
+                var staticForm = document.getElementById('staticLoginForm');
+                if (staticForm) {
+                    staticForm.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        var username = document.getElementById('static-username').value.trim();
+                        var password = document.getElementById('static-password').value;
+                        var user = localStorage.getItem('user_' + username);
+                        var msg = document.getElementById('static-login-message');
+                        if (user && JSON.parse(user).password === password) {
+                            localStorage.setItem('loggedInUser', username);
+                            window.location.href = 'menu.html';
+                        } else {
+                            msg.innerText = 'Credenciales inválidas.';
+                        }
+                    });
+                }
+            });
+        </script>
+</body>
+</html>
